@@ -6,7 +6,7 @@ Esta página descreve as rotas GET de localização existentes na branch `develo
 
 | Rota | Parâmetros | Campos de `data` | Respostas previstas |
 |---|---|---|---|
-| `GET /api/v1/localizacoes` | Query opcional `codigo` (texto). Quando preenchido, procura por código exato e retorna lista de zero ou um elemento. | Lista com `id`, `codigo`, `nome`, `tipo`, `descricao`, `localPaiId`, `localPaiNome`, `enderecoCompleto` | `200`; sem correspondência, `data` é uma lista vazia. |
+| `GET /api/v1/localizacoes` | Query opcional `codigo` (texto). Quando preenchido, procura por código exato e retorna lista de zero ou um elemento. | Lista com `id`, `codigo`, `nome`, `tipo`, `descricao`, `localPaiId`, `localPaiNome`, `enderecoCompleto` e `enderecoCodigoCompleto` | `200`; sem correspondência, `data` é uma lista vazia. |
 | `GET /api/v1/localizacoes/raizes` | Nenhum | Lista com os campos de localização acima | `200`, inclusive quando a lista estiver vazia. |
 | `GET /api/v1/localizacoes/{id}` | Path `id` (número inteiro longo) | Objeto com os campos de localização acima | `200` se encontrado; `400` se o `id` não for numérico; `404` se não existir. |
 | `GET /api/v1/localizacoes/codigo/{codigo}` | Path `codigo` (texto) | Objeto com os campos de localização acima | `200` se encontrado; `404` se não existir. |
@@ -37,7 +37,8 @@ Resposta `200 OK`:
       "descricao": "Sala de exemplo",
       "localPaiId": 3,
       "localPaiNome": "Bloco A",
-      "enderecoCompleto": "Bloco A > Sala 101"
+      "enderecoCompleto": "Bloco A > Sala 101",
+      "enderecoCodigoCompleto": "BLOCO-A > SALA-101"
     }
   ],
   "timestamp": "2026-11-26T12:00:00"
