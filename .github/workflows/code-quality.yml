@@ -36,7 +36,7 @@ jobs:
           mkdir -p quality-reports
           "$RUNNER_TEMP/pmd-bin-7.29.0/bin/pmd" cpd --dir src/main/java --language java --minimum-tokens 100 --format text --no-fail-on-violation > quality-reports/cpd.txt
           cat quality-reports/cpd.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: relatorios-pmd
@@ -64,7 +64,7 @@ jobs:
           mkdir -p quality-reports
           java -jar "$RUNNER_TEMP/checkstyle.jar" -c /google_checks.xml -f plain -o quality-reports/checkstyle.txt src/main/java
         continue-on-error: true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: relatorio-checkstyle
