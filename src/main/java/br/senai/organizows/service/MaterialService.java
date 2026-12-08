@@ -6,6 +6,7 @@ import br.senai.organizows.dto.MaterialCadastroDTO;
 import br.senai.organizows.dto.MaterialResponseDTO;
 import br.senai.organizows.dto.MaterialUpdateRequestDTO;
 import br.senai.organizows.enums.CategoriaMaterial;
+import br.senai.organizows.enums.StatusMaterial;
 import br.senai.organizows.exception.ResourceNotFoundException;
 import br.senai.organizows.exception.CodigoMaterialDuplicadoException;
 import br.senai.organizows.exception.HierarquiaInvalidaException;
@@ -45,8 +46,10 @@ public class MaterialService {
         return new MaterialResponseDTO(materialRepository.save(material));
     }
 
-    public List<MaterialResponseDTO> listarTodos() {
-        return materialRepository.findAll().stream().map(MaterialResponseDTO::new).toList();
+    public List<MaterialResponseDTO> listarComFiltros(String grupo, CategoriaMaterial categoria, StatusMaterial status) {
+        String grupoNormalizado = grupo == null || grupo.isBlank() ? null : grupo.trim();
+        return materialRepository.findComFiltros(grupoNormalizado, categoria, status).stream()
+                .map(MaterialResponseDTO::new).toList();
     }
 
     public List<ClassificacaoMaterialResponseDTO> listarClassificacoes() {
@@ -54,11 +57,6 @@ public class MaterialService {
                 .map(categoria -> new ClassificacaoMaterialResponseDTO(
                         categoria.name(), categoria.getGrupo(), categoria.getSubgrupos()))
                 .toList();
-    }
-
-    public List<MaterialResponseDTO> listarPorGrupo(String grupo) {
-        return materialRepository.findByGrupoIgnoreCase(grupo.trim()).stream()
-                .map(MaterialResponseDTO::new).toList();
     }
 
     public MaterialResponseDTO buscarPorCodigo(String codigo) {

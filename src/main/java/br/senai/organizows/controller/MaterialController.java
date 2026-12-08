@@ -6,6 +6,8 @@ import br.senai.organizows.dto.MaterialRequestDTO;
 import br.senai.organizows.dto.MaterialResponseDTO;
 import br.senai.organizows.dto.MaterialUpdateRequestDTO;
 import br.senai.organizows.dto.response.ApiResponse;
+import br.senai.organizows.enums.CategoriaMaterial;
+import br.senai.organizows.enums.StatusMaterial;
 import br.senai.organizows.service.MaterialService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -32,11 +34,10 @@ public class MaterialController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> listarTodos(
-            @RequestParam(required = false) String grupo) {
-        List<MaterialResponseDTO> materiais = (grupo == null || grupo.isBlank())
-                ? materialService.listarTodos()
-                : materialService.listarPorGrupo(grupo);
-        return ResponseEntity.ok(ApiResponse.success(materiais));
+            @RequestParam(required = false) String grupo,
+            @RequestParam(required = false) CategoriaMaterial categoria,
+            @RequestParam(required = false) StatusMaterial status) {
+        return ResponseEntity.ok(ApiResponse.success(materialService.listarComFiltros(grupo, categoria, status)));
     }
 
     @GetMapping("/classificacoes")

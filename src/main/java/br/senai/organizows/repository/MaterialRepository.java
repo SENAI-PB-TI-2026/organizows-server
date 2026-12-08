@@ -29,6 +29,15 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
 
     List<Material> findByGrupoIgnoreCase(String grupo);
 
+    @Query("""
+            SELECT m FROM Material m
+            WHERE (:grupo IS NULL OR UPPER(m.grupo) = UPPER(:grupo))
+              AND (:categoria IS NULL OR m.categoria = :categoria)
+              AND (:status IS NULL OR m.status = :status)
+            """)
+    List<Material> findComFiltros(@Param("grupo") String grupo, @Param("categoria") CategoriaMaterial categoria,
+                                 @Param("status") StatusMaterial status);
+
     List<Material> findByCategoria(CategoriaMaterial categoria);
 
     List<Material> findByStatus(StatusMaterial status);
