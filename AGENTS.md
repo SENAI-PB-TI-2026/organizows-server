@@ -14,6 +14,7 @@ Este projeto é desenvolvido por alunos em formação. Ajude a aplicar **os cont
 - Controllers recebem requisições e chamam services; services aplicam regras; repositories acessam dados. Utilize DTOs e tratamento de erros existentes em vez de repetir código.
 - A localização canônica chama-se `Localizacao`. Consulte implementações existentes antes de adicionar outra entidade semelhante.
 - Não coloque senhas, chaves ou dados reais de pessoas nos commits. Não altere migrações de banco já existentes/aplicadas.
+- A convenção Flyway proposta para depois da transição aprovada é `V1.<incremento>__<descricao_em_snake_case>.sql`, a partir de `V1.0`. Confira a `develop` e os PRs abertos antes de reservar uma versão. Consulte [o plano da SCRUM-117](docs/scrum-117-transicao-flyway.md).
 - Escreva nomes claros em português ou conforme o padrão das classes existentes; evite abreviações sem sentido e comentários óbvios.
 
 ## Git e entrega
