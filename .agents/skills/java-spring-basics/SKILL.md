@@ -20,6 +20,7 @@ description: Orientar programação clara e consistente em Java e Spring Boot pa
 - Valide campos necessários: string vazia, identificador inexistente, quantidade negativa e vínculo inválido quando aplicáveis.
 - Não use `catch (Exception)` genérico para esconder erro. Reaproveite tratamento de erros existente.
 - Respeite `Localizacao`, Flyway e estrutura da branch `develop`; não crie tabela/entidade duplicada.
+- Preserve as migrations Flyway publicadas. Após a transição aprovada, numere novos scripts como `V1.<incremento>__<descricao_em_snake_case>.sql`. Confira a `develop` e os PRs abertos antes de reservar a próxima versão. Consulte [o plano da SCRUM-117](../../../docs/scrum-117-transicao-flyway.md).
 
 ## Verificação adequada ao aprendizado
 Descreva um roteiro manual simples, por exemplo: iniciar a aplicação, cadastrar pelo Swagger/Postman, consultar o registro, tentar entrada inválida e comparar resposta. Quando não for possível executar, deixe claro. Testes automatizados são evolução futura e **não são exigidos nesta fase**.

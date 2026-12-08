@@ -39,6 +39,7 @@ Evite mensagens `ajustes`, `final teste`, `pronto` ou `mudanças`. Cada commit d
 - Não modifique `pom.xml`, a versão Java ou configurações centrais sem necessidade e orientação.
 - Valide entradas e situações de erro, conforme requisitos do cartão.
 - Não adicione senhas, arquivos locais, código temporário ou mudanças de outro trabalho ao commit.
+- Preserve as migrations Flyway publicadas. Após a aprovação da transição, use `V1.<incremento>__<descricao_em_snake_case>.sql` e combine a reserva com os autores de PRs de migrations. Veja [o plano da SCRUM-117](docs/scrum-117-transicao-flyway.md).
 
 ## 4. Verificação nesta fase
 **Testes automatizados não são exigidos nesta etapa do curso.** O aluno deve verificar manualmente o que implementou, quando o ambiente permitir. Exemplos: iniciar a aplicação, chamar endpoint pelo Swagger/Postman, confirmar resultado esperado e testar um caso inválido.
