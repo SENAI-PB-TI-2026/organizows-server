@@ -11,12 +11,16 @@ import br.senai.organizows.exception.CodigoMaterialDuplicadoException;
 import br.senai.organizows.exception.HierarquiaInvalidaException;
 import br.senai.organizows.model.Localizacao;
 import br.senai.organizows.model.Material;
+import br.senai.organizows.model.Movimentacao;
+import br.senai.organizows.model.TipoMovimentacao;
 import br.senai.organizows.repository.LocalizacaoRepository;
 import br.senai.organizows.repository.MaterialRepository;
+import br.senai.organizows.repository.MovimentacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Objects;
 
@@ -26,10 +30,13 @@ public class MaterialService {
 
     private final MaterialRepository materialRepository;
     private final LocalizacaoRepository localizacaoRepository;
+    private final MovimentacaoRepository movimentacaoRepository;
 
-    public MaterialService(MaterialRepository materialRepository, LocalizacaoRepository localizacaoRepository) {
+    public MaterialService(MaterialRepository materialRepository, LocalizacaoRepository localizacaoRepository,
+                           MovimentacaoRepository movimentacaoRepository) {
         this.materialRepository = materialRepository;
         this.localizacaoRepository = localizacaoRepository;
+        this.movimentacaoRepository = movimentacaoRepository;
     }
 
     @Transactional
@@ -115,7 +122,12 @@ public class MaterialService {
             throw new IllegalArgumentException("O saldo do material não pode ficar negativo.");
         }
         material.setQuantidadeDisponivel(novoSaldo);
-        return new MaterialResponseDTO(materialRepository.save(material));
+        Movimentacao movimentacao = new Movimentacao();
+        movimentacao.setMaterial(material);
+        movimentacao.setQuantidade(BigDecimal.valueOf(deltaQuantidade.longValue()).abs());
+        movimentacao.setTipo(deltaQuantidade > 0 ? TipoMovimentacao.ENTRADA : TipoMovimentacao.BAIXA);
+        movimentacaoRepository.save(movimentacao);
+        return new MaterialResponseDTO(material);
     }
 
     private void preencherCadastro(Material material, MaterialCadastroDTO dto) {
