@@ -28,6 +28,8 @@ import java.util.Objects;
 @Transactional(readOnly = true)
 public class MaterialService {
 
+    private static final String OPERADOR_TESTE = "operador-teste";
+
     private final MaterialRepository materialRepository;
     private final LocalizacaoRepository localizacaoRepository;
 
@@ -136,6 +138,7 @@ public class MaterialService {
         Movimentacao movimento = new Movimentacao();
         movimento.setMaterial(material);
         movimento.setTipo(tipo);
+        movimento.setAtor(OPERADOR_TESTE);
         movimento.setQuantidade(BigDecimal.valueOf(quantidade));
         movimentacaoRepository.save(movimento);
         return new MaterialResponseDTO(materialRepository.save(material));

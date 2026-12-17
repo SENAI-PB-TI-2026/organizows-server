@@ -1,6 +1,9 @@
 package br.senai.organizows.service;
 
 import br.senai.organizows.OrganizowsApplication;
+import br.senai.organizows.controller.MovimentacaoController;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import br.senai.organizows.enums.CategoriaMaterial;
 import br.senai.organizows.model.Localizacao;
 import br.senai.organizows.model.Material;
@@ -69,6 +72,25 @@ class MovimentacaoIntegracaoTest {
             assertNotNull(salvo.getDataHora());
             assertEquals(salvo.getTipo() == ENTRADA ? 20 : 10, salvo.getQuantidade().intValueExact());
         }
+    }
+
+    @Test
+    void apiRegistraBaixaComOperadorDoServidor() throws Exception {
+        Long id = cadastrar("D");
+        service.registrarMovimentacao(id, ENTRADA, 20);
+        var mvc = MockMvcBuilders.standaloneSetup(new MovimentacaoController(service)).build();
+
+        var resposta = mvc.perform(post("/api/v1/materiais/{id}/movimentacoes", id)
+                .contentType("application/json")
+                .content("""
+                        {"tipo":"BAIXA","quantidade":10}
+                        """)).andReturn().getResponse();
+
+        assertEquals(201, resposta.getStatus());
+        assertEquals(10, materiais.findById(id).orElseThrow().getQuantidadeDisponivel());
+        var baixa = movimentos.findByMaterialIdOrderByDataHoraDesc(id).stream()
+                .filter(registro -> registro.getTipo() == BAIXA).findFirst().orElseThrow();
+        assertEquals("operador-teste", baixa.getAtor());
     }
 
     @Test
