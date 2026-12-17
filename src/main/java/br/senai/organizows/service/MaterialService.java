@@ -191,4 +191,17 @@ public class MaterialService {
         return materialRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Material não encontrado com ID: " + id));
     }
+
+    public List<MaterialResponseDTO> listarPorLocalizacao(Long localId) {
+        if (localId == null || localId <= 0) {
+            throw new IllegalArgumentException("O ID da localização deve ser positivo.");
+        }
+        if (!localizacaoRepository.existsById(localId)) {
+            throw new ResourceNotFoundException("Localização não encontrada com ID: " + localId);
+        }
+
+        return materialRepository.findByLocalizacaoId(localId).stream()
+                .map(MaterialResponseDTO::new)
+                .toList();
+    }
 }
