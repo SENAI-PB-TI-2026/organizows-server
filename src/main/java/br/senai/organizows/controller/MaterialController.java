@@ -87,4 +87,9 @@ public class MaterialController {
         return ResponseEntity.ok(ApiResponse.success("Saldo ajustado com sucesso",
                 materialService.ajustarSaldo(id, variacao)));
     }
+
+    @GetMapping("/localizacao/{localId}")
+    public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> listarPorLocalizacao(@PathVariable Long localId) {
+        return ResponseEntity.ok(ApiResponse.success(materialService.listarPorLocalizacao(localId)));
+    }
 }

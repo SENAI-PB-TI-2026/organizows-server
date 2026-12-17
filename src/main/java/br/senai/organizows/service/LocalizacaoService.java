@@ -196,6 +196,7 @@ public class LocalizacaoService {
 
     @Transactional(readOnly = true)
     public List<LocalizacaoResponseDTO> listarFilhasDTO(Long localPaiId) {
+        validarExistencia(localPaiId);
         return localizacaoRepository.findByLocalPaiId(localPaiId).stream().map(LocalizacaoResponseDTO::fromEntity).toList();
     }
 
