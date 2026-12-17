@@ -107,9 +107,13 @@ public class LocalizacaoController {
     }
 
     @GetMapping("/{id}/filhas")
-    @Operation(summary = "Listar localizações filhas", description = "Retorna as localizações diretamente subordinadas a um determinado local pai.")
+    @Operation(summary = "Listar localizações filhas", description = "Retorna apenas as filhas diretas de uma localização existente.")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Lista de localizações filhas retornada")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Lista de filhas diretas, vazia quando a localização não tem filhas"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "ID inválido",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Localização não encontrada",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     public ResponseEntity<ApiResponse<List<LocalizacaoResponseDTO>>> listarFilhas(@PathVariable Long id) {
         List<LocalizacaoResponseDTO> filhas = localizacaoService.listarFilhasDTO(id);

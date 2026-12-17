@@ -16,6 +16,10 @@ import br.senai.organizows.repository.MaterialRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.senai.organizows.model.Movimentacao;
+import br.senai.organizows.model.TipoMovimentacao;
+import br.senai.organizows.repository.MovimentacaoRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Objects;
@@ -24,10 +28,16 @@ import java.util.Objects;
 @Transactional(readOnly = true)
 public class MaterialService {
 
+    private static final String OPERADOR_TESTE = "operador-teste";
+
     private final MaterialRepository materialRepository;
     private final LocalizacaoRepository localizacaoRepository;
 
-    public MaterialService(MaterialRepository materialRepository, LocalizacaoRepository localizacaoRepository) {
+    private final MovimentacaoRepository movimentacaoRepository;
+
+    public MaterialService(MaterialRepository materialRepository, LocalizacaoRepository localizacaoRepository,
+                           MovimentacaoRepository movimentacaoRepository) {
+        this.movimentacaoRepository = movimentacaoRepository;
         this.materialRepository = materialRepository;
         this.localizacaoRepository = localizacaoRepository;
     }
@@ -101,6 +111,16 @@ public class MaterialService {
         if (deltaQuantidade == null || deltaQuantidade == 0) {
             throw new IllegalArgumentException("A quantidade do ajuste deve ser diferente de zero.");
         }
+        TipoMovimentacao tipo = deltaQuantidade > 0 ? TipoMovimentacao.ENTRADA : TipoMovimentacao.BAIXA;
+        return registrarMovimentacao(materialId, tipo, Math.abs(deltaQuantidade));
+    }
+
+    @Transactional
+    public MaterialResponseDTO registrarMovimentacao(Long materialId, TipoMovimentacao tipo, Integer quantidade) {
+        if (tipo == null || quantidade == null || quantidade <= 0) {
+            throw new IllegalArgumentException("Informe o tipo e uma quantidade positiva.");
+        }
+        int deltaQuantidade = tipo == TipoMovimentacao.ENTRADA ? quantidade : -quantidade;
         Material material = materialRepository.findByIdForUpdate(materialId)
                 .orElseThrow(() -> new ResourceNotFoundException("Material não encontrado com ID: " + materialId));
 
@@ -115,6 +135,12 @@ public class MaterialService {
             throw new IllegalArgumentException("O saldo do material não pode ficar negativo.");
         }
         material.setQuantidadeDisponivel(novoSaldo);
+        Movimentacao movimento = new Movimentacao();
+        movimento.setMaterial(material);
+        movimento.setTipo(tipo);
+        movimento.setAtor(OPERADOR_TESTE);
+        movimento.setQuantidade(BigDecimal.valueOf(quantidade));
+        movimentacaoRepository.save(movimento);
         return new MaterialResponseDTO(materialRepository.save(material));
     }
 
@@ -190,5 +216,18 @@ public class MaterialService {
     private Material buscarEntidadePorId(Long id) {
         return materialRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Material não encontrado com ID: " + id));
+    }
+
+    public List<MaterialResponseDTO> listarPorLocalizacao(Long localId) {
+        if (localId == null || localId <= 0) {
+            throw new IllegalArgumentException("O ID da localização deve ser positivo.");
+        }
+        if (!localizacaoRepository.existsById(localId)) {
+            throw new ResourceNotFoundException("Localização não encontrada com ID: " + localId);
+        }
+
+        return materialRepository.findByLocalizacaoId(localId).stream()
+                .map(MaterialResponseDTO::new)
+                .toList();
     }
 }

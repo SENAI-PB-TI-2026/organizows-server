@@ -5,8 +5,12 @@ import br.senai.organizows.dto.ClassificacaoMaterialResponseDTO;
 import br.senai.organizows.dto.MaterialRequestDTO;
 import br.senai.organizows.dto.MaterialResponseDTO;
 import br.senai.organizows.dto.MaterialUpdateRequestDTO;
+import br.senai.organizows.dto.response.ApiErrorResponse;
 import br.senai.organizows.dto.response.ApiResponse;
 import br.senai.organizows.service.MaterialService;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +29,19 @@ public class MaterialController {
     }
 
     @PostMapping
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",
+                    description = "Material criado", useReturnTypeSchema = true),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",
+                    description = "Dados do material inválidos",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404",
+                    description = "Localização não encontrada",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409",
+                    description = "Código de material já cadastrado",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
     public ResponseEntity<ApiResponse<MaterialResponseDTO>> criar(@Valid @RequestBody MaterialRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Material criado com sucesso", materialService.criar(dto)));
@@ -86,5 +103,10 @@ public class MaterialController {
         Integer variacao = delta != null ? delta : body == null ? null : body.getDeltaQuantidade();
         return ResponseEntity.ok(ApiResponse.success("Saldo ajustado com sucesso",
                 materialService.ajustarSaldo(id, variacao)));
+    }
+
+    @GetMapping("/localizacao/{localId}")
+    public ResponseEntity<ApiResponse<List<MaterialResponseDTO>>> listarPorLocalizacao(@PathVariable Long localId) {
+        return ResponseEntity.ok(ApiResponse.success(materialService.listarPorLocalizacao(localId)));
     }
 }
