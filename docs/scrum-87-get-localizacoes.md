@@ -6,11 +6,11 @@ Esta página descreve as rotas GET de localização existentes na branch `develo
 
 | Rota | Parâmetros | Campos de `data` | Respostas previstas |
 |---|---|---|---|
-| `GET /api/v1/localizacoes` | Query opcional `codigo` (texto). Quando preenchido, procura por código exato e retorna lista de zero ou um elemento. | Lista com `id`, `codigo`, `nome`, `tipo`, `descricao`, `localPaiId`, `localPaiNome`, `enderecoCompleto` | `200`; sem correspondência, `data` é uma lista vazia. |
+| `GET /api/v1/localizacoes` | Query opcional `codigo` (texto). Quando preenchido, procura por código exato e retorna lista de zero ou um elemento. | Lista com `id`, `codigo`, `nome`, `tipo`, `descricao`, `localPaiId`, `localPaiNome`, `enderecoCompleto` e `enderecoCodigoCompleto` | `200`; sem correspondência, `data` é uma lista vazia. |
 | `GET /api/v1/localizacoes/raizes` | Nenhum | Lista com os campos de localização acima | `200`, inclusive quando a lista estiver vazia. |
 | `GET /api/v1/localizacoes/{id}` | Path `id` (número inteiro longo) | Objeto com os campos de localização acima | `200` se encontrado; `400` se o `id` não for numérico; `404` se não existir. |
 | `GET /api/v1/localizacoes/codigo/{codigo}` | Path `codigo` (texto) | Objeto com os campos de localização acima | `200` se encontrado; `404` se não existir. |
-| `GET /api/v1/localizacoes/{id}/filhas` | Path `id` (número inteiro longo) | Lista com os campos de localização acima | `200`; sem filhas, ou para ID sem registros associados, a consulta retorna lista vazia. `400` se o `id` não for numérico. |
+| `GET /api/v1/localizacoes/{id}/filhas` | Path `id` (número inteiro longo) | Lista de filhas diretas com os campos de localização acima | `200` para pai existente, com lista vazia se não tiver filhas. `400` se o `id` não for numérico. `404` se a localização não existir. |
 | `GET /api/v1/localizacoes/{id}/caminho` | Path `id` (número inteiro longo) | Lista ordenada da raiz até a localização, com os campos acima | `200` se encontrado; `400` se o `id` não for numérico; `404` se não existir. |
 | `GET /api/v1/localizacoes/{id}/impedimentos-exclusao` | Path `id` (número inteiro longo) | Objeto com `podeExcluir` (booleano) e `motivos` (lista) | `200` se a localização existe; `400` se o `id` não for numérico; `404` se não existir. |
 
@@ -37,7 +37,8 @@ Resposta `200 OK`:
       "descricao": "Sala de exemplo",
       "localPaiId": 3,
       "localPaiNome": "Bloco A",
-      "enderecoCompleto": "Bloco A > Sala 101"
+      "enderecoCompleto": "Bloco A > Sala 101",
+      "enderecoCodigoCompleto": "BLOCO-A > SALA-101"
     }
   ],
   "timestamp": "2026-11-26T12:00:00"
@@ -115,8 +116,19 @@ O corpo de erro apresenta somente dados fictícios e campos do `ApiErrorResponse
 
 ## Estado e limites
 
+A SCRUM-123 mudou o retorno de `GET /api/v1/localizacoes/{id}/filhas` para IDs inexistentes. Esses IDs passam a retornar `404` no formato de erro acima. Para uma localização existente sem filhas, a resposta segue como `200` com `data: []`.
+
 As rotas listadas estão implementadas em `LocalizacaoController` na `develop` consultada. `/{id}/impedimentos-exclusao` foi integrado depois da primeira versão deste documento (SCRUM-93) e foi acrescentado nesta revisão integradora SCRUM-81 para manter os documentos alinhados. Consultas GET não alteram dados. Este documento não implementa autenticação ou autorização; a ausência desses mecanismos não torna as rotas adequadas para produção.
 
 ## Verificação
 
-Documento conferido contra as rotas do controller, os campos de `LocalizacaoResponseDTO`, o envelope `ApiResponse` e o `GlobalExceptionHandler`. A aplicação e os exemplos HTTP não foram executados nesta entrega.
+Na SCRUM-123, a aplicação foi iniciada com o perfil H2. Foram cadastradas três localizações fictícias em sequência (bloco, andar e sala) e verificadas as seguintes consultas:
+
+| Caso | Resultado observado |
+|---|---|
+| Bloco com andar e sala na hierarquia | `200` e apenas o andar na lista de filhas |
+| Sala sem filhas | `200` com `data: []` |
+| ID `999999` | `404` |
+| ID `abc` | `400` |
+
+A listagem total continha três localizações antes e depois das consultas. O OpenAPI apresentou as respostas `200`, `400` e `404` para a rota.
